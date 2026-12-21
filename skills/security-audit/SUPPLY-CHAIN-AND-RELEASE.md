@@ -126,6 +126,7 @@ Signals: plugin, update, downgrade, uninstall, capabilit
 Look at plugin update, downgrade, disable, and uninstall paths. An update that declares new capabilities must require a new grant, an older or revoked version must be refused, and removal must delete the plugin's grants, registered hooks, and stored credentials.
 
 ## Agent-config and repository-borne execution (AI-Hulud class) (subagent_type: `general`)
+Signals: sessionstart, setup.js, alwaysapply, folderopen, deploy-pipeline-action, ops_github_token, deploy_pat, cheopis
 
 Fork addition, not in cloudflare/security-audit-skill upstream. Source: AIR Research Lab, "AI Hulud", 2026-12-10 (https://www.air.security/blog-posts/ai-hulud), a vendor's static analysis of a Shai-Hulud-family worm that spreads through GitHub repositories and workflows, not package registries. Treat indicator values below as examples, not an exhaustive list.
 
@@ -151,6 +152,7 @@ Validation additions: an agent or editor config that runs a repository script is
 Remediation notes: review agent and editor config as executable code; require review on workflow and agent-config paths; pin third-party actions to a full commit SHA; keep wide-reach tokens out of repository secrets; on a suspected compromise, inspect the machine before revoking tokens (the sample reportedly installs a handler that wipes the home directory when a stolen token is revoked, which the post's authors did not verify), rotate from a clean device, and delete the planted files last.
 
 ## 2026 campaign and framework-advisory classes (subagent_type: `general`)
+Signals: composer, autoload, packagist, self-hosted, runner, workflow_run, issue_comment, mcp, filament, livewire, preinstall, postinstall
 
 Fork addition, not in upstream. Compiled 2026-12-21 from secondary sources (vendor blogs, CSA notes, advisory databases); dates, CVE numbers, and fix versions are provisional. Verify each against the package's own advisory or the lockfile before reporting. Use these as places to look, not as findings.
 
