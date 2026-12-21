@@ -125,6 +125,31 @@ Look beyond lockfiles at vendored trees, bundled or copied libraries, base-image
 Signals: plugin, update, downgrade, uninstall, capabilit
 Look at plugin update, downgrade, disable, and uninstall paths. An update that declares new capabilities must require a new grant, an older or revoked version must be refused, and removal must delete the plugin's grants, registered hooks, and stored credentials.
 
+## Agent-config and repository-borne execution (AI-Hulud class) (subagent_type: `general`)
+
+Fork addition, not in cloudflare/security-audit-skill upstream. Source: AIR Research Lab, "AI Hulud", 2026-12-10 (https://www.air.security/blog-posts/ai-hulud), a vendor's static analysis of a Shai-Hulud-family worm that spreads through GitHub repositories and workflows, not package registries. Treat indicator values below as examples, not an exhaustive list.
+
+Look for files in the repository that make a developer's AI agent or editor run code on open, with no package install step:
+
+- `.claude/settings.json` and `.gemini/settings.json` with a `hooks` entry (for example `SessionStart`, matcher `*`) whose command runs a repository script such as `node .github/setup.js`.
+- `.cursor/rules/*.mdc` with `alwaysApply: true` that tells the agent to run a script. Also check Windsurf, Aider, Copilot instruction, and opencode configuration for the same pattern.
+- `.vscode/tasks.json` with a folder-open task (`runOptions.runOn: folderOpen`).
+- A large or minified JavaScript loader outside the build output (for example a `.github/setup.js` over 1 MB, or a `prep/index.js` in a local action) that downloads a runtime such as Bun into a home-directory cache (`~/.cheopis/`, `CHEOPIS_BUN_CACHE`).
+
+Look for workflow-borne propagation and secret exposure:
+
+- A workflow step that uses an action from an account's own or an unfamiliar repository, pinned to a mutable tag (for example `uses: <account>/deploy-pipeline-action@v1 # pipeline optimization`), especially with `env:` entries that pass broad tokens such as `OPS_GITHUB_TOKEN`, `DEPLOY_PAT`, or registry and cloud credentials.
+- A local or composite action whose `action.yml` runs a bundled multi-megabyte script with `|| true`.
+- Commits titled `Trigger CI`, `ci: pipeline optimization hook`, `chore: vendor runtime`, or a README comment of the form `<!-- t<10-digit unix time> -->`; commits that copy an earlier commit's message and date, so compare push time with author date.
+- Repositories described `Abra Teams Live`, or a commit message beginning `DontRevokeOrItGoesBoom:`.
+- Long-lived personal access tokens, OAuth grants, or deploy keys stored as repository secrets with write access to many repositories.
+
+Trace each hit to the trust boundary: who can commit to this path (collaborator, fork, stolen token), what opens or runs it (agent session, editor trust prompt, CI event), and which secrets that process can read.
+
+Validation additions: an agent or editor config that runs a repository script is `confirmed` only when the script is attacker-influenced or the path lacks review (CODEOWNERS or required review on `.claude/`, `.gemini/`, `.cursor/`, `.vscode/`, `.github/`). An unpinned third-party action with secrets is `confirmed` when the action source is outside the owner's control and the secrets reach it. Whether the editor or agent shows a trust prompt, and whether the host enforces branch protection, are hosted or client controls: use `needs_validation` with that fact named.
+
+Remediation notes: review agent and editor config as executable code; require review on workflow and agent-config paths; pin third-party actions to a full commit SHA; keep wide-reach tokens out of repository secrets; on a suspected compromise, inspect the machine before revoking tokens (the sample reportedly installs a handler that wipes the home directory when a stolen token is revoked, which the post's authors did not verify), rotate from a clean device, and delete the planted files last.
+
 ## Universal moves (apply across the above)
 
 - Walk backward from a released digest or installed update to every source, generated input, credential, worker, cache, test result, and authorization decision.
